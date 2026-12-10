@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join circle · Family Safety</title>
+<meta property="og:title" content="Join my circle on Family Safety">
+<meta property="og:description" content="Tap to join and share live location with family.">
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f3f1fb;color:#1f1b3a;display:grid;place-items:center;min-height:100vh;padding:20px}
+  .card{background:#fff;border-radius:24px;padding:28px 22px;max-width:380px;width:100%;box-shadow:0 8px 30px rgba(60,40,140,.15);text-align:center}
+  .logo{width:68px;height:68px;border-radius:20px;background:#6d4aff;display:grid;place-items:center;margin:0 auto 14px;font-size:34px}
+  h1{font-size:21px;margin:0 0 6px} p{margin:6px 0;color:#6b7280;font-size:14px;line-height:1.45}
+  .code{font-size:30px;letter-spacing:6px;font-weight:800;margin:14px 0 4px;color:#4c3f91}
+  a.btn,button.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font-size:16px;font-weight:700;text-decoration:none;margin-top:12px;cursor:pointer}
+  .primary{background:#6d4aff;color:#fff} .ghost{background:#ece9f7;color:#4c3f91}
+  small{display:block;margin-top:14px;color:#9ca3af;font-size:12px;line-height:1.4}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">📍</div>
+  <h1 id="title">You're invited</h1>
+  <p>Join this circle on Family Safety to share live location with family.</p>
+  <div class="code" id="code">······</div>
+  <a class="btn primary" id="open" href="#">Join circle</a>
+  <a class="btn ghost" id="dl" href="#" style="display:none">Download the app</a>
+  <small id="note">If the app is installed, it opens and asks you to confirm. If not, the app downloads — install it, then tap this same link again.</small>
+</div>
+<script>
+  var SB = "https://otinjebvrzafsnyoioyy.supabase.co";
+  var KEY = "sb_publishable_kKRcJ4OHQ3X4u4iCBcPPBQ_0TRNNEXC";
+  var code = (new URLSearchParams(location.search).get("c") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
+  document.getElementById("code").textContent = code || "—";
+  var isAndroid = /android/i.test(navigator.userAgent);
+  var apk = "";
+
+  function build() {
+    var open = document.getElementById("open"), dl = document.getElementById("dl");
+    if (!code) { open.style.display = "none"; document.getElementById("title").textContent = "Invalid link"; return; }
+    if (!isAndroid) {
+      open.style.display = "none";
+      document.getElementById("note").textContent = "Open this link on an Android phone. Or enter the code above in the app under New / Join.";
+      return;
+    }
+    var fb = apk ? ";S.browser_fallback_url=" + encodeURIComponent(apk) : "";
+    var intent = "intent://join/" + code + "#Intent;scheme=com.familysafety.app;package=com.familysafety.app" + fb + ";end";
+    open.href = intent;
+    if (apk) { dl.href = apk; dl.style.display = "block"; }
+  }
+
+  fetch(SB + "/rest/v1/app_releases?select=apk_path&order=version_code.desc&limit=1", { headers: { apikey: KEY, Authorization: "Bearer " + KEY } })
+    .then(function (r) { return r.json(); })
+    .then(function (rows) { if (rows && rows[0]) apk = SB + "/storage/v1/object/public/apk/" + rows[0].apk_path; })
+    .catch(function () {})
+    .then(build);
+  build();
+</script>
+</body>
+</html>
